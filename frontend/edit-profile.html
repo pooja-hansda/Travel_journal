@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="config.js"></script>
+  <title>Edit Profile</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f3f4f6;
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #fff;
+    }
+
+    .card {
+      background-color: #1e293b;
+      padding: 2rem;
+      border-radius: 16px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .card h2 {
+      color: #ef4444;
+      margin-bottom: 0.5rem;
+    }
+
+    .card p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .avatar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: #2c2c2c;
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 5rem;
+      color: #ef4444;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1rem;
+      margin: 0.5rem;
+    }
+
+    .btn-delete {
+      background-color: transparent;
+      color: white;
+    }
+
+    .btn-cancel {
+      background-color: transparent;
+      color: white;
+    }
+
+    .btn-delete:hover {
+      background-color: #dc2626;
+    }
+
+    .btn-cancel:hover {
+      background-color: #dc2626;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Delete profile?</h2>
+    <p>Deleting your profile will remove all personal data.</p>
+    <div class="avatar">🥺</div>
+    <button class="btn btn-delete" onclick="deleteAccount()">Delete</button>
+    <button class="btn btn-cancel" onclick="window.location.href='dashboard.html'">Cancel</button>
+  </div>
+
+  <script>
+    async function deleteAccount() {
+      const token = localStorage.getItem('token');
+      if (!confirm('Are you absolutely sure you want to delete your account?')) return;
+
+      try {
+        const res = await fetch(`${window.API_BASE_URL}/api/auth/delete`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (res.ok) {
+          alert('Account deleted successfully.');
+          localStorage.clear();
+          window.location.href = 'index.html';
+        } else {
+          alert('Error deleting account.');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('An error occurred. Try again later.');
+      }
+    }
+  </script>
+</body>
+</html>

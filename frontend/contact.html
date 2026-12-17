@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" href="assets/icons/favicon.jpg" type="image/x-icon">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="config.js"></script>
+  <title>Contact Us</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9f9fc;
+      color: #1e293b;
+    }
+
+    .navbar {
+      background: #161515;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      border-bottom: 1px solid #353535;
+    }
+
+    .navbar .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .navbar nav a {
+      color: #999;
+      text-decoration: none;
+      margin-left: 1rem;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .navbar nav a:hover {
+      color: white;
+    }
+
+    .main-container {
+      display: flex;
+      flex-wrap: wrap;
+      max-width: 1200px;
+      margin: 3rem auto;
+      padding: 20px;
+      gap: 9rem;
+    }
+
+    .info-section {
+      min-width: 280px;
+      padding: 20px;
+    }
+
+    .subtext {
+      color: #686875;
+      line-height: 24px;
+      border-bottom: 1px solid #e5e4ed;
+      margin-bottom: 33px;
+      padding-bottom: 25px;
+    }
+
+    .info-section h2 {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      color: #1e293b;
+    }
+
+    .info-section p {
+      margin-bottom: 2rem;
+      color: #6b7280;
+      position: relative;
+      font-size: 14px;
+      line-height: 22px;
+    }
+
+    .info-section i {
+      color: #161515;
+      margin-right: 10px;
+      font-size: 16px;
+    }
+
+    .info-block {
+      margin-bottom: 1.5rem;
+    }
+
+    .info-block h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #161515;
+    }
+
+    .info-block p {
+      margin: 0.2rem 0;
+    }
+    .clickable-email {
+    cursor: pointer;
+    text-decoration: none;
+}
+
+    .social-icons {
+      display: flex;
+      gap: 10px;
+      margin-top: 1rem;
+    }
+
+    .social-icons a img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      transition: transform 0.3s ease;
+    }
+
+    .social-icons a img:hover {
+      transform: scale(1.1);
+    }
+
+    .form-section {
+      flex: 1;
+      background: white;
+      border-radius: 10px;
+      padding: 30px;
+      margin-right: 10px;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-section h2 {
+      margin-bottom: 1rem;
+      font-size: 1.8rem;
+      color: #1e293b;
+    }
+
+    #contactForm {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    form input,
+    form textarea {
+      width: 95%;
+      height: 56px;
+      padding: 5px 10px;
+      margin-top: 30px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background-color: #f5f5f7;
+      color: #1e293b;
+      outline: none;
+      font-size: 1rem;
+      transition: all .3s ease;
+    }
+
+    form input:focus,
+    form textarea:focus {
+      border-bottom-color: rgba(236, 233, 249, 0.886);
+      box-shadow: rgba(11, 2, 55, 0.09) 0px 12.4233px 14.198px 0px;
+      border-left-color: rgba(236, 233, 249, 0.886);
+      border-right-color: rgba(236, 233, 249, 0.886);
+      border-top-color: rgba(236, 233, 249, 0.886);
+      background-color: rgba(245, 245, 247, 0.114);
+    }
+
+    form textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .form-section button {
+      margin-top: 2rem;
+      width: 30%;
+      padding: 12px;
+      background-color: #444242;
+      color: white;
+      border: none;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 10px;
+      margin-left: auto;
+      margin-right: auto;
+      display: block;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.3s ease;
+    }
+
+    .form-section button:hover {
+      background-color: #161515;
+      transform: translateY(-2px);
+    }
+
+    #msgBox {
+      text-align: center;
+      margin-top: 1rem;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .main-container {
+        flex-direction: column;
+        padding: 10px;
+      }
+
+      .form-section button {
+        width: 100%;
+        margin: 1.5rem 0 0 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="logo">📖 Horizon Hues</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="signup.html" class="get-started">Get Started</a>
+    </nav>
+  </header>
+
+  <div class="main-container">
+    <div class="info-section">
+      <h2>Get in touch</h2>
+      <p class="subtext">Looking for help? Fill the form and start <br> new adventure.</p>
+
+      <div class="info-block">
+        <h3>Headquarters</h3>
+        <p> <i class="fas fa-map-marker-alt"></i> 123 - Third Cross, Mangalore<br>India 5745143</p>
+      </div>
+
+      <div class="info-block">
+        <h3>Phone</h3>
+        <p><i class="fas fa-phone"></i>(+91) 876 4321</p>
+      </div>
+
+      <div class="info-block">
+        <h3>Support</h3>
+        <p class="clickable-email"><i class="fas fa-envelope"></i> support@horizonhues.com </p>
+      </div>
+
+      <div class="info-block">
+        <h3>Have Feedback?</h3>
+        <p class="clickable-email"><i class="fas fa-comment-dots"></i> support@horizonhues.com </p>
+
+      </div>
+
+      <div class="info-block">
+        <h3>Follow Us</h3>
+        <div class="social-icons">
+          <a href="#"><img src="assets/icons/instagram.png" alt="Instagram"></a>
+          <a href="#"><img src="assets/icons/twitter.png" alt="Twitter"></a>
+          <a href="#"><img src="assets/icons/youtube.png" alt="YouTube"></a>
+          <a href="#"><img src="assets/icons/linkedin.png" alt="LinkedIn"></a>
+        </div>
+      </div>
+
+
+    </div>
+
+    <div class="form-section">
+      <h2>Let's Connect</h2>
+      <form id="contactForm">
+        <input type="text" id="name" name="name" placeholder="Name" required>
+        <input type="email" id="email" name="email" placeholder="Email Address" required>
+        <textarea id="message" name="message" placeholder="How can we help?" required></textarea>
+
+        <button type="submit">Send Message</button>
+        <div id="msgBox"></div>
+      </form>
+    </div>
+  </div>
+
+
+  <script>
+    const form = document.getElementById('contactForm');
+    const msgBox = document.getElementById('msgBox');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const message = document.getElementById('message').value;
+
+      console.log({ name, email, message });
+
+      fetch(`${window.API_BASE_URL}/api/contact`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ name, email, message })
+      })
+        .then(async response => {
+          const data = await response.json();
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Failed to send message.");
+          }
+          return data;
+        })
+        .then(data => {
+          console.log(data);
+          msgBox.style.color = 'green';
+          msgBox.textContent = "Thank you for reaching out! We'll get back to you soon.";
+          form.reset();
+        })
+        .catch(error => {
+          console.error("Error:", error);
+          msgBox.style.color = 'red';
+          msgBox.textContent = error.message || "Something went wrong. Please try again.";
+        });
+    });
+  </script>
+
+</body>
+
+</html>

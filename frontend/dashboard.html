@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" href="assets/icons/favicon.jpg" type="image/x-icon">
+  <script src="config.js"></script>
+  <title>Dashboard</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      min-height: 100vh;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: #1e293b;
+      color: #fff;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .sidebar .profile-pic {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 1rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .sidebar h3 {
+      font-size: 1.2rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .sidebar p {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      margin-bottom: 2rem;
+    }
+
+    .sidebar nav {
+      width: 100%;
+    }
+
+    .sidebar nav a,
+    .sidebar nav button {
+      display: block;
+      width: 100%;
+      color: #cbd5e1;
+      text-decoration: none;
+      background: none;
+      border: none;
+      text-align: left;
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .sidebar nav a:hover,
+    .sidebar nav button:hover,
+    .sidebar nav a.active {
+      background: #2e3b50;
+      color: #fff;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 2rem;
+      margin-left: 0;
+      overflow-x: hidden;
+    }
+
+    .entries {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .entries h2 {
+      margin-bottom: 1rem;
+      color: #1e293b;
+    }
+
+    #entryList .entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    #entryList .entry:last-child {
+      border-bottom: none;
+    }
+
+    .entry-info h3 {
+      margin: 0;
+      font-size: 1rem;
+      color: #111827;
+    }
+
+    .entry-info small {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.85rem;
+      color: #6b7280;
+    }
+
+    .entry-buttons button {
+      padding: 0.4rem 0.8rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-left: 0.5rem;
+    }
+
+    .edit-btn {
+      background: #facc15;
+      color: #1f2937;
+    }
+
+    .delete-btn {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    .message {
+      text-align: center;
+      margin-top: 1rem;
+      color: #16a34a;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <aside class="sidebar">
+    <img src="https://i.pravatar.cc/100" alt="Profile Photo" class="profile-pic" />
+    <h3 id="username">Traveler</h3>
+    <p id="email">user@example.com</p>
+    <p>Total Entries: <span id="total">0</span></p>
+
+    <nav>
+      <a href="dashboard.html" class="active">🏠 Dashboard</a>
+      <a href="new-entry.html">✍️ New Entry</a>
+      <a href="map.html">📍 Map View</a>
+      <a href="timeline.html">🕒 Timeline</a>
+      <a href="search.html">🔎 Discover</a>
+      <a href="edit-profile.html">⚙️ Delete Profile</a>
+      <button id="logoutBtn">📤 Logout</button>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <div class="entries">
+      <h2>Your Journal Entries</h2>
+      <div id="entryList"></div>
+      <div class="message" id="msg"></div>
+    </div>
+  </div>
+
+  <script>
+   
+    async function loadEntries() {
+      const msgDiv = document.getElementById('msg');
+      const token = localStorage.getItem('token');
+      try {
+        const res = await fetch(`${window.API_BASE_URL}/api/entries`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (res.ok) {
+          const entries = await res.json();
+          renderEntries(entries);
+          document.getElementById('total').textContent = entries.length;
+        } else {
+          msgDiv.innerText = 'Failed to load entries.';
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderEntries(entries) {
+      const entryList = document.getElementById('entryList');
+      const msgDiv = document.getElementById('msg');
+      entryList.innerHTML = '';
+
+      if (entries.length === 0) {
+        msgDiv.innerText = 'No journal entries yet. Start your journey by adding a new memory! 🌍✍️';
+        return;
+      }
+
+      msgDiv.innerText = '';
+      entries.forEach(entry => {
+        const div = document.createElement('div');
+        div.className = 'entry';
+        div.innerHTML = `
+          <div class="entry-info">
+            <h3>${entry.title}</h3>
+            <small>${entry.date} | ${entry.location}</small>
+          </div>
+          <div class="entry-buttons">
+            <button class="edit-btn" onclick="editEntry('${entry._id}')">Edit</button>
+            <button class="delete-btn" onclick="deleteEntry('${entry._id}')">Delete</button>
+          </div>
+        `;
+        entryList.appendChild(div);
+      });
+    }
+
+    async function loadProfile() {
+      const token = localStorage.getItem('token');
+      try {
+        const res = await fetch(`${window.API_BASE_URL}/api/auth/profile`, {
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (res.ok) {
+          const user = await res.json();
+          document.getElementById('username').textContent = localStorage.getItem('name') || 'Traveler';
+          document.getElementById('email').textContent = localStorage.getItem('email') || 'user@example.com';
+        } else {
+          console.error('Failed to fetch profile');
+        }
+      } catch (err) {
+        console.error('Error fetching profile', err);
+      }
+    }
+
+    function editEntry(id) {
+      localStorage.setItem('editEntryId', id);
+      window.location.href = 'edit-entry.html';
+    }
+
+    async function deleteEntry(id) {
+      const token = localStorage.getItem('token');
+      if (!confirm('Are you sure you want to delete this entry?')) return;
+
+      try {
+        const res = await fetch(`${window.API_BASE_URL}/api/entries/${id}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        if (res.ok) {
+          loadEntries();
+        } else {
+          alert('Failed to delete entry');
+        }
+      } catch (err) {
+        console.error('Error deleting entry:', err);
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = 'index.html';
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProfile();
+      loadEntries();
+    });
+  </script>
+</body>
+
+</html>

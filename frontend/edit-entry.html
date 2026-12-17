@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" href="assets/icons/favicon.jpg" type="image/x-icon">
+  <script src="config.js"></script>
+  <title>Edit Entry</title>
+</head>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #f0f9ff, #fff7ed);
+    padding: 2rem;
+  }
+
+  .container {
+    max-width: 700px;
+    margin: auto;
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 1.5rem;
+    color: #161515;
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    padding: 0.75rem;
+    display: block;
+    gap: 100px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 1rem;
+    background: #f9fafb;
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  input[type="file"] {
+    padding: 0.5rem;
+    background: #ffffff;
+  }
+
+  .toggle-switch {
+    display: flex;
+    align-items: center;
+    margin-top: 1rem;
+    gap: 1rem;
+    font-weight: 600;
+    color: #161515;
+  }
+
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 50px;
+    height: 28px;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #d1d5db;
+    transition: 0.4s;
+    border-radius: 34px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 20px;
+    width: 20px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: 0.4s;
+    border-radius: 50%;
+  }
+
+  input:checked+.slider {
+    background-color: #161515;
+  }
+
+  input:checked+.slider:before {
+    transform: translateX(22px);
+  }
+
+  button {
+    margin-top: 2rem;
+    width: 100%;
+    padding: 1rem;
+    background-color: #374151;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+
+  button:hover {
+    background-color: #161515;
+  }
+
+  .message {
+    margin-top: 1rem;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .message.success {
+    color: green;
+  }
+
+  .message.error {
+    color: red;
+  }
+
+  .back {
+    width: 100px;
+    margin-left: 46%;
+    padding: 1rem;
+    background-color: #161515;
+    color: white;
+    border: none;
+    text-decoration: none;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+</style>
+
+<body>
+  <div class="container">
+    <h2>Edit Your Entry</h2>
+    <form id="editForm">
+      <input type="text" id="title" placeholder="Title" required><br>
+      <input type="text" id="date" placeholder="Date" required><br>
+      <input type="text" id="location" placeholder="Location" required><br>
+      <textarea id="story" placeholder="Story" required></textarea><br>
+      <input type="text" id="photos" placeholder="Comma-separated image URLs"><br>
+      <div class="toggle-switch">
+        <label class="switch">
+          <input type="checkbox" id="public" placeholder="visible" />
+          <span class="slider"></span>
+        </label>
+        <span id="visibilityLabel">public</span>
+      </div>
+      <button type="submit">Update Entry</button>
+    </form>
+  </div>
+  <a href="dashboard.html" class="back">Go Back</a>
+
+
+  <script>
+    const entryId = localStorage.getItem('editEntryId');
+    const token = localStorage.getItem('token');
+    const publicToggle = document.getElementById('public');
+    const visibilityLabel = document.getElementById('visibilityLabel');
+
+    function updateVisibilityLabel() {
+      visibilityLabel.textContent = publicToggle.checked ? 'Public' : 'Private';
+    }
+
+    publicToggle.addEventListener('change', updateVisibilityLabel);
+    updateVisibilityLabel();
+
+    async function loadEntry() {
+      const res = await fetch(`${window.API_BASE_URL}/api/entries`, {
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const entries = await res.json();
+      const entry = entries.find(e => e._id === entryId);
+      if (entry) {
+        document.getElementById('title').value = entry.title;
+        document.getElementById('date').value = entry.date;
+        document.getElementById('location').value = entry.location;
+        document.getElementById('story').value = entry.story;
+        document.getElementById('photos').value = entry.photos?.join(', ') || '';
+        publicToggle.checked = entry.public;
+        updateVisibilityLabel();
+      }
+    }
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const updatedEntry = {
+        title: document.getElementById('title').value,
+        date: document.getElementById('date').value,
+        location: document.getElementById('location').value,
+        story: document.getElementById('story').value,
+        photos: document.getElementById('photos').value.split(',').map(p => p.trim()),
+        public: document.getElementById('public').checked
+      };
+
+      const res = await fetch(`${window.API_BASE_URL}/api/entries/${entryId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify(updatedEntry)
+      });
+
+      if (res.ok) {
+        alert('Entry updated!');
+        window.location.href = 'dashboard.html';
+      } else {
+        alert('Failed to update entry.');
+      }
+    });
+
+    loadEntry();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <link rel="shortcut icon" href="assets/icons/favicon.jpg" type="image/x-icon">
+  <script src="config.js"></script>
+  <title>Travel Map</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f1f5f9;
+    }
+
+    header {
+      background-color: #161515;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .container {
+      padding: 2rem;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 1.5rem;
+      color: #161515;
+    }
+
+    #map {
+      height: 500px;
+      width: 80%;
+      margin: 0 auto;
+      margin-top: 20px;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .back {
+      width: 100px;
+      margin-left: 47%;
+      padding: 1rem;
+      background-color: #161515;
+      color: white;
+      border: none;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 1rem;
+      margin-top: 2rem;
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>Horizon Hues - Travel Map</header>
+
+  <div class="container">
+    <h2>Explore Your Travel Pins</h2>
+    <div id="map"></div>
+  </div>
+
+  <a href="dashboard.html" class="back">Go Back</a>
+
+  <div class="footer">
+    🌍 Showing your favorite destinations on the map!
+  </div>
+
+  <script>
+    // Center the map (India as default)
+    const map = L.map('map').setView([20.5937, 78.9629], 3);
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {}).addTo(map);
+
+    // Fetching travel entries from API
+    fetch(`${window.API_BASE_URL}/api/entries`, {
+      headers: {
+        Authorization: `Bearer ${localStorage.getItem('token')}`
+      }
+    })
+      .then(res => res.json())
+      .then(entries => {
+        entries.forEach(entry => {
+          // Try to geocode location if not lat/lng
+          fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(entry.location)}`)
+            .then(res => res.json())
+            .then(loc => {
+              if (loc && loc.length > 0) {
+                const lat = parseFloat(loc[0].lat);
+                const lon = parseFloat(loc[0].lon);
+                L.marker([lat, lon])
+                  .addTo(map)
+                  .bindPopup(`<strong>${entry.title}</strong><br>${entry.location}`);
+              }
+            });
+        });
+      })
+      .catch(err => {
+        console.error('Failed to fetch entries:', err);
+      });
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="shortcut icon" href="assets/icons/favicon.jpg" type="image/x-icon">
+  <script src="config.js"></script>
+  <title>Search Journals - Horizon Hues</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #f9fafb;
+      color: #161515;
+    }
+
+    header {
+      background-color: #161515;
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 1.8rem;
+    }
+
+    .search-section {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 1.5rem;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    input,
+    select {
+      padding: 0.75rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 1rem;
+      flex: 1;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      padding: 1rem;
+      transition: transform 0.2s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: scale(1.02);
+    }
+
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .card h3 {
+      margin: 0.8rem 0 0.2rem;
+      color: #161515;
+    }
+
+    .meta {
+      color: #64748b;
+      font-size: 0.9rem;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      margin-top: 0.5rem;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+      align-items: center;
+    }
+
+    .like-btn {
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: #d1d5db;
+      transition: color 0.2s;
+    }
+
+    .view-entry {
+      padding: 0.5rem 0.75rem;
+      border: 0;
+      border-radius: 6px;
+      background: #161515;
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .like-btn.liked {
+      color: #f43f5e;
+    }
+
+    .entry-dialog {
+      width: min(90vw, 700px);
+      max-height: 85vh;
+      overflow-y: auto;
+      border: 0;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .entry-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    .dialog-close {
+      float: right;
+      border: 0;
+      background: transparent;
+      font-size: 1.75rem;
+      cursor: pointer;
+    }
+
+    .entry-dialog img {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin: 0.5rem 0 1rem;
+    }
+
+    .photo-preview {
+      display: block;
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: zoom-in;
+    }
+
+    .photo-dialog {
+      box-sizing: border-box;
+      width: min(96vw, 1400px);
+      height: min(96vh, 1000px);
+      max-width: 96vw;
+      max-height: 96vh;
+      padding: 3rem 1rem 1rem;
+      overflow: hidden;
+      border: 0;
+      background: #0b0b0b;
+    }
+
+    .photo-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.9);
+    }
+
+    .photo-dialog .dialog-close {
+      position: absolute;
+      top: 0.5rem;
+      right: 1rem;
+      color: white;
+    }
+
+    .photo-dialog img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .entry-dialog h2 {
+      margin: 0.5rem 0;
+    }
+
+    .entry-dialog .detail-meta {
+      color: #64748b;
+    }
+
+    .entry-dialog .detail-story {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.6;
+    }
+
+    .empty {
+      text-align: center;
+      color: #94a3b8;
+      font-style: italic;
+      margin-top: 2rem;
+    }
+
+    .back {
+      width: 100px;
+      margin-left: 46%;
+      padding: 1rem;
+      background-color: #161515;
+      color: white;
+      border: none;
+      text-decoration: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>Search Travel Stories</header>
+
+  <div class="search-section">
+    <div class="filters">
+      <input type="text" id="searchInput" placeholder="Search by keyword...">
+      <input type="text" id="locationFilter" placeholder="Location">
+    </div>
+
+    <div id="results" class="results">
+      <!-- Cards rendered here -->
+    </div>
+
+    <div id="empty" class="empty">🔍 Start searching to see public travel entries...</div>
+  </div>
+  <a href="dashboard.html" class="back">Go Back</a>
+
+  <dialog id="entryDialog" class="entry-dialog" aria-labelledby="detailTitle">
+    <button type="button" class="dialog-close" aria-label="Close entry">&times;</button>
+    <button type="button" id="photoPreview" class="photo-preview" aria-label="Open full-size photo">
+      <img id="detailPhoto" alt="">
+    </button>
+    <h2 id="detailTitle"></h2>
+    <p id="detailMeta" class="detail-meta"></p>
+    <p id="detailStory" class="detail-story"></p>
+  </dialog>
+
+  <dialog id="photoDialog" class="photo-dialog" aria-label="Full-size entry photo">
+    <button type="button" class="dialog-close" aria-label="Close photo">&times;</button>
+    <img id="fullSizePhoto" alt="">
+  </dialog>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const searchInput = document.getElementById('searchInput');
+      const locationFilter = document.getElementById('locationFilter');
+      const results = document.getElementById('results');
+      const empty = document.getElementById('empty');
+      const entryDialog = document.getElementById('entryDialog');
+      const photoPreview = document.getElementById('photoPreview');
+      const photoDialog = document.getElementById('photoDialog');
+      const detailPhoto = document.getElementById('detailPhoto');
+      const fullSizePhoto = document.getElementById('fullSizePhoto');
+      const detailTitle = document.getElementById('detailTitle');
+      const detailMeta = document.getElementById('detailMeta');
+      const detailStory = document.getElementById('detailStory');
+
+      function showEntry(entry) {
+        detailTitle.textContent = entry.title || 'Untitled entry';
+        detailMeta.textContent = [entry.date, entry.location, entry.user?.name]
+          .filter(Boolean)
+          .join(' | ');
+        detailStory.textContent = entry.story || '';
+
+        const photo = entry.photos?.[0];
+        photoPreview.hidden = !photo;
+        if (photo) {
+          detailPhoto.src = window.getPhotoUrl(photo);
+          detailPhoto.alt = entry.title || 'Travel entry photo';
+        } else {
+          detailPhoto.removeAttribute('src');
+          detailPhoto.alt = '';
+        }
+
+        entryDialog.showModal();
+      }
+
+      photoPreview.addEventListener('click', () => {
+        if (!detailPhoto.src) return;
+        fullSizePhoto.src = detailPhoto.src;
+        fullSizePhoto.alt = detailPhoto.alt;
+        photoDialog.showModal();
+      });
+
+      photoDialog.querySelector('.dialog-close').addEventListener('click', () => {
+        photoDialog.close();
+      });
+
+      photoDialog.addEventListener('click', event => {
+        if (event.target === photoDialog) photoDialog.close();
+      });
+
+      entryDialog.querySelector('.dialog-close').addEventListener('click', () => {
+        entryDialog.close();
+      });
+
+      entryDialog.addEventListener('click', event => {
+        if (event.target === entryDialog) entryDialog.close();
+      });
+
+      // Function to fetch data from the backend
+      async function fetchEntries() {
+        const search = searchInput.value.trim();
+        const location = locationFilter.value.trim();
+
+        const query = new URLSearchParams();
+        if (search) query.append('keyword', search);
+        if (location) query.append('location', location);
+
+        try {
+          const res = await fetch(`${window.API_BASE_URL}/api/entries/search?${query.toString()}`);
+          if (!res.ok) throw new Error(`Search failed (${res.status}).`);
+          const data = await res.json();
+          if (!Array.isArray(data)) throw new Error('Invalid search response.');
+
+          if (data && data.length > 0) {
+            renderEntries(data);
+          } else {
+            renderEntries([]);
+          }
+        } catch (error) {
+          console.error('Failed to fetch entries:', error);
+          results.replaceChildren();
+          empty.textContent = 'Could not load search results. Check that the backend is running and try again.';
+          empty.style.display = 'block';
+        }
+      }
+
+      // Function to render entries on the page
+      function renderEntries(entries) {
+        results.innerHTML = '';
+        if (entries.length === 0) {
+          empty.textContent = searchInput.value.trim() || locationFilter.value.trim()
+            ? 'No public entries match your search.'
+            : 'No public travel entries found yet.';
+          empty.style.display = 'block';
+          return;
+        }
+        empty.style.display = 'none';
+
+        entries.forEach(entry => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          const image = document.createElement('img');
+          const photo = entry.photos?.[0];
+          image.alt = entry.title || 'Travel entry photo';
+          if (photo) {
+            image.src = window.getPhotoUrl(photo);
+          } else {
+            image.hidden = true;
+          }
+
+          const title = document.createElement('h3');
+          title.textContent = entry.title || 'Untitled entry';
+
+          const meta = document.createElement('div');
+          meta.className = 'meta';
+          meta.textContent = [entry.date, entry.location].filter(Boolean).join(' | ');
+
+          const story = document.createElement('p');
+          story.textContent = entry.story || '';
+
+          const actions = document.createElement('div');
+          actions.className = 'actions';
+
+          const viewButton = document.createElement('button');
+          viewButton.type = 'button';
+          viewButton.className = 'view-entry';
+          viewButton.textContent = 'View entry';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'like-btn';
+          btn.dataset.id = entry._id;
+          btn.textContent = `♥ ${entry.likes ?? 0}`;
+          btn.setAttribute('aria-label', `Like entry (${entry.likes ?? 0} likes)`);
+
+          actions.append(viewButton, btn);
+          card.append(image, title, meta, story, actions);
+          card.addEventListener('click', event => {
+            if (!event.target.closest('.like-btn')) showEntry(entry);
+          });
+
+          results.appendChild(card);
+
+          btn.addEventListener('click', async () => {
+            const token = localStorage.getItem('token');
+            if (!token) {
+              alert('Please sign in to like an entry.');
+              return;
+            }
+
+            try {
+              const entryId = btn.getAttribute('data-id');
+              const res = await fetch(`${window.API_BASE_URL}/api/entries/${entryId}/like`, {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${token}`
+                }
+              });
+              if (!res.ok) throw new Error(`Could not update like (${res.status}).`);
+              const data = await res.json();
+              btn.classList.toggle('liked', data.liked);
+              btn.textContent = `♥ ${data.likes}`;
+              btn.setAttribute('aria-label', `Like entry (${data.likes} likes)`);
+            } catch (err) {
+              console.error('Failed to like post', err);
+              alert(err.message || 'Could not update like. Please try again.');
+            }
+          });
+
+        });
+      }
+
+      // Event listeners for search input and location filter
+      searchInput.addEventListener('input', fetchEntries);
+      locationFilter.addEventListener('input', fetchEntries);
+
+      // Initial render on page load
+      fetchEntries();
+    });
+  </script>
+
+</body>
+
+</html>

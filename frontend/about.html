@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link rel="shortcut icon" href="assets/icons/favicon.jpg" type="image/x-icon">
+  <title>About Us</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: #edf0fe;
+      color: #1e293b;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: #161515;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      position: sticky;
+      top: 0;
+      z-index: 999;
+      border-bottom: 1px solid #353535;
+    }
+
+    .navbar .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .navbar nav a {
+      color: #999;
+      text-decoration: none;
+      margin-left: 1rem;
+      font-weight: 500;
+    }
+
+    .navbar nav a:hover {
+      color: white;
+    }
+
+    .about-container {
+      max-width: 900px;
+      margin: 150px auto;
+      padding: 2rem;
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2rem;
+      animation: fadeIn 1.2s ease-in-out;
+    }
+
+    .about-image {
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .about-image img {
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .about-text {
+      flex: 2;
+      text-align: center;
+    }
+
+    .about-text h2 {
+      margin-bottom: 1rem;
+      color: #2563eb;
+    }
+
+    .about-text p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .team {
+      text-align: center;
+      margin-top: 3rem;
+    }
+
+    .team a {
+      color: #0e1133;
+      border: 2px solid #0e1133;
+      border-radius: 10px;
+      text-decoration: none;
+      line-height: 40px;
+      padding: 10px 30px;
+      font-size: 14px;
+      font-weight: 500;
+      margin-top: 43px;
+    }
+
+    .team a i {
+      margin-left: 10px;
+      font-size: 14px;
+      color: #0e1133;
+    }
+
+    #bottom {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1rem;
+    }
+
+    #bottom h2 {
+      margin-bottom: 2rem;
+      color: #0e1133;
+      font-size: 2rem;
+    }
+
+    #bottom .team-cards {
+      display: flex;
+      gap: 100px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    #bottom .card {
+      border-radius: 5px;
+      width: 220px;
+      text-align: left;
+      transition: all .3s linear;
+    }
+
+    #bottom .card:hover {
+      transform: translateY(-5px);
+    }
+
+    #bottom .card img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      object-position: top;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+    }
+
+    #bottom .card h5 {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0.5rem 0 0.2rem;
+    }
+
+    #bottom .card span {
+      font-size: 14px;
+      color: #81818d;
+    }
+
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="navbar">
+    <div class="logo">📖Horizon Hues</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="signup.html" class="get-started">Get Started</a>
+    </nav>
+  </header>
+
+  <div class="about-container">
+    <div class="about-image">
+      <img src="assets/images/about.jpg" alt="Horizon Hues">
+    </div>
+    <div class="about-text">
+      <h2>Your Journey, Beautifully Captured</h2>
+      <p>Horizon Hues is a digital travel journal where wanderers can document memories, explore stunning destinations,
+        and share stories that inspire. From remote villages to buzzing cities, our mission is to turn every journey
+        into a cherished tale. Whether it's public inspiration or private reflections, Horizon Hues is built for the
+        modern traveler. 🌍</p>
+    </div>
+  </div>
+  <div class="team">
+    <a href="#bottom"> View our Team <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <section class="team" id="bottom">
+    <h2>Meet The Team</h2>
+    <div class="team-cards">
+      <div class="card">
+        <img src="assets/images/pooja.jpg" alt="Pooja">
+        <h5>Pooja Hansda</h5>
+        <!-- <span></span> -->
+      </div>
+      <div class="card">
+        <img src="assets/images/radhika.jpeg" alt="Radhika">
+        <h5>Radhika D</h5>
+        <!-- <span></span> -->
+      </div>
+    </div>
+  </section>
+
+</body>
+
+</html>
